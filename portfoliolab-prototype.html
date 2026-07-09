@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1.0">
+<title>PortfolioLab v2.1 — 投资组合统一管理平台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   PORTFOLIOLAB v2.1 — DESIGN SYSTEM
+   Trading Floor × Zen | 同花顺-inspired dark financial dashboard
+   ============================================================ */
+:root {
+  --bg-void:        #090D14;
+  --bg-base:         #0F1520;
+  --bg-surface:      #141C28;
+  --bg-elevated:     #1A2333;
+  --bg-hover:        #1F2A3D;
+  --bg-overlay:      #0D1320;
+
+  --text-primary:    #EDE8DE;
+  --text-secondary:  #8899B4;
+  --text-muted:      #5A6980;
+  --text-inverse:    #0A0E14;
+
+  /* 中国市场: 红涨绿跌 */
+  --up-red:          #E83938;
+  --up-red-soft:     rgba(232,57,56,0.12);
+  --up-red-glow:     rgba(232,57,56,0.25);
+  --down-green:      #2EBD85;
+  --down-green-soft: rgba(46,189,133,0.10);
+
+  --gold:            #C9A85C;
+  --gold-glow:       rgba(201,168,92,0.30);
+  --gold-dim:        rgba(201,168,92,0.08);
+  --blue-benchmark:  #4A7FD9;
+  --blue-dim:        rgba(74,127,217,0.10);
+  --blue-interactive:#3B7CFF;
+
+  --border-subtle:   rgba(255,255,255,0.04);
+  --border-card:     rgba(255,255,255,0.06);
+  --border-active:   rgba(255,255,255,0.10);
+
+  --font-body:       'Noto Sans SC', system-ui, sans-serif;
+  --font-display:    'Noto Serif SC', 'Noto Sans SC', serif;
+  --font-mono:       'JetBrains Mono', 'Consolas', monospace;
+
+  --space-xs: 4px; --space-sm: 8px; --space-md: 16px;
+  --space-lg: 24px; --space-xl: 32px; --space-2xl: 48px;
+
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px; --radius-xl: 20px;
+
+  --shadow-card: 0 1px 0 rgba(255,255,255,0.03), 0 4px 24px rgba(0,0,0,0.4);
+  --shadow-elevated: 0 1px 0 rgba(255,255,255,0.04), 0 8px 48px rgba(0,0,0,0.6);
+  --shadow-glow-gold: 0 0 60px var(--gold-glow);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 150ms; --duration-normal: 300ms;
+  --duration-slow: 500ms; --duration-reveal: 600ms;
+
+  --sidebar-width: 220px; --topbar-height: 56px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 1920px; height: 1080px; overflow: hidden;
+  font-family: var(--font-body); font-size: 14px; font-weight: 400;
+  line-height: 1.5; color: var(--text-primary); background: var(--bg-void);
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(201,168,92,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 50% at 80% 80%, rgba(74,127,217,0.03) 0%, transparent 50%),
+    radial-gradient(ellipse 30% 30% at 20% 20%, rgba(232,57,56,0.02) 0%, transparent 40%);
+  pointer-events: none; z-index: 0;
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg-hover); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ---- APP SHELL ---- */
+.app-shell { position: relative; display: flex; width: 1920px; height: 1080px; z-index: 1; }
+
+/* ---- Top Bar ---- */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--topbar-height);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--space-lg); background: var(--bg-base);
+  border-bottom: 1px solid var(--border-card); z-index: 100;
+}
+.topbar-brand { display: flex; align-items: center; gap: var(--space-md); }
+.topbar-logo {
+  width: 32px; height: 32px; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--gold) 0%, #A8893E 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 900; font-size: 16px;
+  color: #1A1A0F; box-shadow: 0 2px 12px rgba(201,168,92,0.3);
+}
+.topbar-title { font-family: var(--font-display); font-size: 17px; font-weight: 700; letter-spacing: 0.02em; }
+.topbar-title span { font-weight: 300; color: var(--text-secondary); }
+.topbar-version { font-size: 10px; color: var(--text-muted); background: var(--bg-surface); padding: 2px 8px; border-radius: 100px; margin-left: 4px; }
+.topbar-actions { display: flex; align-items: center; gap: var(--space-sm); }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px;
+  border: 1px solid var(--border-active); border-radius: var(--radius-sm);
+  background: var(--bg-surface); color: var(--text-primary);
+  font-family: var(--font-body); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all var(--duration-fast) var(--ease-out-expo);
+  white-space: nowrap; user-select: none;
+}
+.btn:hover { background: var(--bg-elevated); border-color: var(--border-active); }
+.btn:active { transform: scale(0.97); }
+.btn-primary {
+  background: linear-gradient(135deg, #C9A85C 0%, #A8893E 100%); border: none;
+  color: #1A1A0F; font-weight: 600; box-shadow: 0 2px 12px rgba(201,168,92,0.2);
+}
+.btn-primary:hover { box-shadow: 0 4px 20px rgba(201,168,92,0.35); background: linear-gradient(135deg, #D4B36A 0%, #B8944A 100%); }
+.btn-sm { padding: 5px 10px; font-size: 11px; }
+.btn-icon { width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); font-size: 16px; }
+
+/* ---- Sidebar ---- */
+.sidebar {
+  position: fixed; top: var(--topbar-height); left: 0; bottom: 0;
+  width: var(--sidebar-width); background: var(--bg-base);
+  border-right: 1px solid var(--border-card);
+  display: flex; flex-direction: column; padding: var(--space-md) var(--space-sm);
+  z-index: 50; overflow-y: auto;
+}
+.nav-section { margin-bottom: var(--space-xs); }
+.nav-section-header {
+  display: flex; align-items: center; gap: var(--space-sm);
+  padding: 10px var(--space-md); border-radius: var(--radius-sm);
+  cursor: pointer; font-size: 13px; font-weight: 500;
+  color: var(--text-secondary); transition: all var(--duration-fast) var(--ease-out-expo);
+  user-select: none;
+}
+.nav-section-header:hover { color: var(--text-primary); background: var(--bg-surface); }
+.nav-section-header .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+.nav-section-header .nav-arrow { margin-left: auto; font-size: 10px; transition: transform var(--duration-normal) var(--ease-out-expo); }
+.nav-section.active > .nav-section-header { color: var(--gold); background: var(--gold-dim); }
+.nav-section.active > .nav-section-header .nav-arrow { transform: rotate(90deg); }
+
+.nav-subitems {
+  overflow: hidden; max-height: 0; opacity: 0;
+  transition: max-height var(--duration-slow) var(--ease-out-expo), opacity var(--duration-normal) var(--ease-out-expo);
+}
+.nav-section.active .nav-subitems { max-height: 400px; opacity: 1; }
+
+.nav-subitem {
+  display: flex; align-items: center; gap: var(--space-sm);
+  padding: 8px var(--space-md) 8px 48px; border-radius: var(--radius-sm);
+  cursor: pointer; font-size: 13px; color: var(--text-muted);
+  transition: all var(--duration-fast) var(--ease-out-expo); user-select: none;
+  position: relative;
+}
+.nav-subitem::before {
+  content: ''; position: absolute; left: 28px; width: 4px; height: 4px;
+  border-radius: 50%; background: transparent; transition: background var(--duration-fast);
+}
+.nav-subitem:hover { color: var(--text-primary); background: var(--bg-surface); }
+.nav-subitem.active { color: var(--gold); background: var(--gold-dim); }
+.nav-subitem.active::before { background: var(--gold); }
+
+/* ---- Main Content ---- */
+.main-content {
+  margin-left: var(--sidebar-width); margin-top: var(--topbar-height);
+  width: calc(1920px - var(--sidebar-width)); height: calc(1080px - var(--topbar-height) - 28px);
+  padding: var(--space-lg); overflow-y: auto; overflow-x: hidden; position: relative;
+}
+
+/* View panels */
+.view-panel { display: none; animation: viewEnter var(--duration-reveal) var(--ease-out-expo); }
+.view-panel.active { display: block; }
+
+@keyframes viewEnter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Staggered reveals */
+.stagger-1 { animation: cardReveal 0.5s var(--ease-out-expo) 0.05s both; }
+.stagger-2 { animation: cardReveal 0.5s var(--ease-out-expo) 0.10s both; }
+.stagger-3 { animation: cardReveal 0.5s var(--ease-out-expo) 0.15s both; }
+.stagger-4 { animation: cardReveal 0.5s var(--ease-out-expo) 0.20s both; }
+.stagger-5 { animation: cardReveal 0.5s var(--ease-out-expo) 0.25s both; }
+.stagger-6 { animation: cardReveal 0.5s var(--ease-out-expo) 0.30s both; }
+
+@keyframes cardReveal { from { opacity: 0; transform: translateY(20px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+/* ============================================================
+   COMPONENTS
+   ============================================================ */
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-lg); }
+.section-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--text-primary); letter-spacing: 0.02em; }
+.section-subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+
+/* ---- Asset Cards ---- */
+.asset-cards-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-md); margin-bottom: var(--space-lg); }
+
+.asset-card {
+  background: var(--bg-surface); border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg); padding: var(--space-lg);
+  position: relative; overflow: hidden; cursor: pointer;
+  transition: all var(--duration-normal) var(--ease-out-expo);
+}
+.asset-card:hover { transform: translateY(-2px); border-color: var(--border-active); box-shadow: var(--shadow-elevated); }
+.asset-card.accent { border-color: rgba(201,168,92,0.15); }
+
+.asset-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-md); }
+.asset-card-account { display: flex; align-items: center; gap: var(--space-sm); }
+.asset-card-avatar {
+  width: 36px; height: 36px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 900; font-size: 14px; color: #fff;
+}
+.avatar-a { background: linear-gradient(135deg, #E83938, #C62828); }
+.avatar-b { background: linear-gradient(135deg, #1677FF, #0958D9); }
+.avatar-total { background: linear-gradient(135deg, #C9A85C, #8B6914); }
+.asset-card-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.asset-card-broker { font-size: 11px; color: var(--text-muted); }
+
+.asset-card-tag { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 100px; letter-spacing: 0.05em; text-transform: uppercase; }
+.tag-up { background: var(--up-red-soft); color: var(--up-red); }
+.tag-down { background: var(--down-green-soft); color: var(--down-green); }
+
+.asset-card-value { font-family: var(--font-mono); font-size: 28px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.02em; margin-bottom: var(--space-xs); }
+.asset-card-value.lg { font-size: 32px; }
+.asset-card-metrics {
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-sm);
+  margin-top: var(--space-md); padding-top: var(--space-md);
+  border-top: 1px solid var(--border-subtle);
+}
+.metric-label { font-size: 11px; color: var(--text-muted); margin-bottom: 2px; }
+.metric-value { font-family: var(--font-mono); font-size: 14px; font-weight: 600; }
+.metric-value.up { color: var(--up-red); }
+.metric-value.down { color: var(--down-green); }
+.metric-value.neutral { color: var(--text-secondary); }
+
+/* Edit hint on asset card */
+.asset-card-edit {
+  position: absolute; top: 12px; right: 12px;
+  width: 24px; height: 24px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity var(--duration-fast);
+  cursor: pointer; font-size: 12px; color: var(--text-muted);
+}
+.asset-card:hover .asset-card-edit { opacity: 1; }
+.asset-card-edit:hover { background: var(--bg-hover); color: var(--gold); }
+
+/* ---- Product Type Filter ---- */
+.product-type-filter {
+  display: flex; align-items: center; gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--bg-base); border-radius: var(--radius-sm);
+  border: 1px solid var(--border-card);
+}
+.product-type-filter label {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--text-secondary); cursor: pointer; user-select: none;
+}
+.product-type-filter input[type="checkbox"] {
+  appearance: none; width: 16px; height: 16px;
+  border: 1.5px solid var(--border-active); border-radius: 3px;
+  background: var(--bg-surface); cursor: pointer; position: relative;
+  transition: all var(--duration-fast);
+}
+.product-type-filter input[type="checkbox"]:checked {
+  background: var(--gold); border-color: var(--gold);
+}
+.product-type-filter input[type="checkbox"]:checked::after {
+  content: '✓'; position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: #1A1A0F; font-weight: 700;
+}
+.filter-label-text { font-size: 12px; }
+.filter-divider { width: 1px; height: 16px; background: var(--border-card); }
+
+/* ---- Chart ---- */
+.chart-container {
+  background: var(--bg-surface); border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg); padding: var(--space-lg);
+  margin-bottom: var(--space-lg); position: relative;
+}
+.chart-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-md); }
+.chart-title { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.chart-legend { display: flex; gap: var(--space-lg); font-size: 12px; color: var(--text-secondary); }
+.chart-legend-item { display: flex; align-items: center; gap: 6px; }
+.chart-legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+.legend-a { background: var(--up-red); }
+.legend-b { background: var(--blue-benchmark); }
+.legend-bench { background: var(--text-muted); }
+.legend-product { background: var(--gold); }
+
+.chart-svg { width: 100%; height: 320px; }
+.chart-svg .grid-line { stroke: var(--border-card); stroke-width: 0.5; }
+.chart-svg .axis-label { fill: var(--text-muted); font-size: 10px; font-family: var(--font-mono); }
+
+.chart-tooltip {
+  position: absolute; pointer-events: none;
+  background: var(--bg-elevated); border: 1px solid var(--border-active);
+  border-radius: var(--radius-sm); padding: 10px 14px;
+  font-family: var(--font-mono); font-size: 11px; color: var(--text-primary);
+  box-shadow: var(--shadow-elevated); opacity: 0; transition: opacity 0.1s;
+  z-index: 20; white-space: nowrap;
+}
+.chart-tooltip.visible { opacity: 1; }
+
+/* ---- Rankings ---- */
+.rankings-container {
+  background: var(--bg-surface); border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg); padding: var(--space-lg);
+}
+.time-chips { display: flex; gap: var(--space-xs); margin-bottom: var(--space-lg); }
+.time-chip {
+  padding: 6px 14px; border-radius: 100px; font-size: 12px; font-weight: 500;
+  color: var(--text-secondary); cursor: pointer; transition: all var(--duration-fast);
+  user-select: none; border: 1px solid transparent; background: transparent;
+}
+.time-chip:hover { color: var(--text-primary); background: var(--bg-hover); }
+.time-chip.active { color: var(--gold); background: var(--gold-dim); border-color: rgba(201,168,92,0.2); }
+
+.ranking-table { width: 100%; border-collapse: collapse; }
+.ranking-table th {
+  text-align: left; font-size: 11px; font-weight: 500; color: var(--text-muted);
+  padding: 10px var(--space-md); border-bottom: 1px solid var(--border-card);
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.ranking-table th.right { text-align: right; }
+.ranking-table td {
+  padding: 12px var(--space-md); border-bottom: 1px solid var(--border-subtle); font-size: 13px;
+}
+.ranking-table td.right { text-align: right; }
+.ranking-table tr { transition: background var(--duration-fast); }
+.ranking-table tbody tr:hover { background: var(--bg-hover); }
+
+.rank-num { font-family: var(--font-display); font-weight: 700; font-size: 18px; color: var(--text-muted); }
+.rank-1 .rank-num { color: var(--gold); }
+.rank-2 .rank-num { color: #A8ADB8; }
+.rank-3 .rank-num { color: #B08060; }
+.rank-account-name { font-weight: 600; color: var(--text-primary); }
+.rank-account-broker { font-size: 11px; color: var(--text-muted); }
+.rank-return { font-family: var(--font-mono); font-weight: 600; }
+.rank-return.up { color: var(--up-red); }
+.rank-return.down { color: var(--down-green); }
+.rank-amount { font-family: var(--font-mono); color: var(--text-secondary); }
+.rank-bar-bg { width: 80px; height: 4px; background: var(--bg-hover); border-radius: 2px; overflow: hidden; }
+.rank-bar-fill { height: 100%; border-radius: 2px; transition: width 1s var(--ease-out-expo); }
+.rank-bar-fill.up { background: var(--up-red); }
+.rank-bar-fill.down { background: var(--down-green); }
+
+/* ---- Data Table ---- */
+.data-table-container { background: var(--bg-surface); border: 1px solid var(--border-card); border-radius: var(--radius-lg); overflow: hidden; }
+.data-table-header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-md) var(--space-lg); border-bottom: 1px solid var(--border-card); }
+.data-table-search { display: flex; align-items: center; gap: var(--space-sm); background: var(--bg-base); border: 1px solid var(--border-card); border-radius: var(--radius-sm); padding: 6px 12px; transition: border-color var(--duration-fast); }
+.data-table-search:focus-within { border-color: var(--border-active); }
+.data-table-search input { background: none; border: none; outline: none; color: var(--text-primary); font-family: var(--font-body); font-size: 13px; width: 200px; }
+.data-table-search input::placeholder { color: var(--text-muted); }
+.data-table-search .search-icon { color: var(--text-muted); font-size: 14px; }
+
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th { text-align: left; font-size: 11px; font-weight: 500; color: var(--text-muted); padding: 10px var(--space-lg); border-bottom: 1px solid var(--border-card); background: var(--bg-base); text-transform: uppercase; letter-spacing: 0.04em; }
+.data-table th.right { text-align: right; }
+.data-table td { padding: 12px var(--space-lg); border-bottom: 1px solid var(--border-subtle); font-size: 13px; }
+.data-table td.right { text-align: right; }
+.data-table tbody tr { transition: background var(--duration-fast); }
+.data-table tbody tr:hover { background: var(--bg-hover); }
+.data-table tbody tr.clickable { cursor: pointer; }
+.data-table tbody tr.clickable:hover { background: var(--gold-dim); }
+
+.product-code { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+.product-name { font-weight: 600; color: var(--text-primary); }
+.cell-mono { font-family: var(--font-mono); font-size: 13px; }
+.cell-up { color: var(--up-red); font-weight: 600; }
+.cell-down { color: var(--down-green); font-weight: 600; }
+
+.account-badge { display: inline-block; padding: 2px 8px; border-radius: 100px; font-size: 11px; font-weight: 500; }
+.badge-a { background: rgba(232,57,56,0.1); color: #F06060; }
+.badge-b { background: rgba(22,119,255,0.12); color: #5B9CFF; }
+.strategy-tag { display: inline-block; padding: 2px 8px; border-radius: 100px; font-size: 11px; background: var(--bg-hover); color: var(--text-secondary); margin-right: 4px; }
+
+/* ---- Flow Steps ---- */
+.flow-steps { display: flex; gap: var(--space-md); margin-bottom: var(--space-lg); }
+.flow-step {
+  flex: 1; background: var(--bg-surface); border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg); padding: var(--space-lg); text-align: center;
+}
+.flow-step-num {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--bg-elevated); border: 2px solid var(--border-active);
+  color: var(--text-primary); font-family: var(--font-display); font-weight: 700;
+  font-size: 14px; display: flex; align-items: center; justify-content: center;
+  margin: 0 auto var(--space-md);
+}
+.flow-step.active .flow-step-num { background: var(--gold); border-color: var(--gold); color: #1A1A0F; box-shadow: 0 0 20px var(--gold-glow); }
+.flow-step-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.flow-step-desc { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+.import-panel {
+  background: var(--bg-surface); border: 1px dashed var(--border-active);
+  border-radius: var(--radius-lg); padding: var(--space-2xl); text-align: center;
+  transition: all var(--duration-normal); cursor: pointer;
+}
+.import-panel:hover { border-color: var(--gold); background: var(--bg-elevated); }
+.import-icon { font-size: 40px; margin-bottom: var(--space-md); opacity: 0.6; }
+.import-text { font-size: 15px; font-weight: 500; color: var(--text-primary); }
+.import-hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+/* ---- Strategy Card ---- */
+.strategy-list { display: flex; flex-direction: column; gap: var(--space-md); }
+.strategy-card {
+  background: var(--bg-surface); border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg); overflow: hidden;
+  transition: all var(--duration-normal) var(--ease-out-expo); cursor: pointer;
+}
+.strategy-card:hover { border-color: var(--border-active); }
+.strategy-card-main { display: flex; align-items: center; padding: var(--space-lg); gap: var(--space-lg); }
+.strategy-rank { font-family: var(--font-display); font-size: 24px; font-weight: 900; color: var(--text-muted); width: 36px; text-align: center; }
+.strategy-card:nth-child(1) .strategy-rank { color: var(--gold); }
+.strategy-card:nth-child(2) .strategy-rank { color: #A8ADB8; }
+.strategy-card:nth-child(3) .strategy-rank { color: #B08060; }
+.strategy-info { flex: 1; }
+.strategy-name { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.strategy-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.strategy-metric { text-align: right; min-width: 100px; }
+.strategy-metric-value { font-family: var(--font-mono); font-size: 18px; font-weight: 600; }
+.strategy-metric-value.up { color: var(--up-red); }
+.strategy-metric-label { font-size: 11px; color: var(--text-muted); }
+.strategy-expand-icon { font-size: 12px; color: var(--text-muted); transition: transform var(--duration-normal) var(--ease-out-expo); margin-left: var(--space-md); }
+.strategy-card.expanded .strategy-expand-icon { transform: rotate(180deg); color: var(--gold); }
+.strategy-drilldown { max-height: 0; overflow: hidden; transition: max-height var(--duration-slow) var(--ease-out-expo); border-top: 1px solid transparent; }
+.strategy-card.expanded .strategy-drilldown { max-height: 500px; border-top-color: var(--border-card); }
+.strategy-drilldown-inner { padding: var(--space-lg); }
+.strategy-product-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-subtle); font-size: 13px; }
+.strategy-product-row:last-child { border-bottom: none; }
+.strategy-product-row .view-curve { font-size: 11px; color: var(--blue-interactive); cursor: pointer; transition: color var(--duration-fast); }
+.strategy-product-row .view-curve:hover { color: var(--gold); text-decoration: underline; }
+
+/* ---- Modal ---- */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(4,6,10,0.85);
+  backdrop-filter: blur(8px); z-index: 200;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--duration-normal) var(--ease-out-expo);
+}
+.modal-overlay.visible { opacity: 1; pointer-events: all; }
+
+.modal {
+  background: var(--bg-surface); border: 1px solid var(--border-card);
+  border-radius: var(--radius-xl); padding: var(--space-2xl);
+  width: 600px; max-height: 85vh; overflow-y: auto;
+  box-shadow: var(--shadow-elevated);
+  transform: translateY(20px) scale(0.96);
+  transition: transform var(--duration-normal) var(--ease-out-back);
+}
+.modal-overlay.visible .modal { transform: translateY(0) scale(1); }
+.modal-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: var(--space-xs); }
+.modal-desc { font-size: 13px; color: var(--text-secondary); margin-bottom: var(--space-xl); }
+
+.form-group { margin-bottom: var(--space-md); }
+.form-label { display: block; font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-bottom: 4px; }
+.form-label .optional { font-weight: 400; color: var(--text-muted); }
+.form-input {
+  width: 100%; padding: 8px 12px; background: var(--bg-base);
+  border: 1px solid var(--border-card); border-radius: var(--radius-sm);
+  color: var(--text-primary); font-family: var(--font-body); font-size: 13px;
+  outline: none; transition: border-color var(--duration-fast);
+}
+.form-input:focus { border-color: var(--gold); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); }
+
+.modal-actions { display: flex; justify-content: flex-end; gap: var(--space-sm); margin-top: var(--space-xl); }
+
+.upload-zone {
+  border: 2px dashed var(--border-active); border-radius: var(--radius-lg);
+  padding: var(--space-2xl); text-align: center;
+  transition: all var(--duration-normal); cursor: pointer; margin-bottom: var(--space-lg);
+}
+.upload-zone:hover { border-color: var(--gold); background: var(--gold-dim); }
+.upload-zone-icon { font-size: 36px; margin-bottom: var(--space-sm); }
+.upload-zone-text { font-size: 14px; font-weight: 500; }
+.upload-zone-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+.template-download { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-md); background: var(--bg-base); border-radius: var(--radius-sm); font-size: 13px; color: var(--text-secondary); }
+.template-download a { color: var(--blue-interactive); text-decoration: none; font-weight: 500; }
+.template-download a:hover { text-decoration: underline; }
+
+/* ---- Toast ---- */
+.toast {
+  position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-20px);
+  background: var(--bg-elevated); border: 1px solid var(--gold);
+  border-radius: var(--radius-md); padding: 12px 24px;
+  font-size: 14px; font-weight: 500; color: var(--text-primary);
+  box-shadow: var(--shadow-elevated); z-index: 300;
+  opacity: 0; pointer-events: none;
+  transition: all 0.4s var(--ease-out-expo);
+  display: flex; align-items: center; gap: 10px;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---- Status Bar ---- */
+.statusbar {
+  position: fixed; bottom: 0; left: 0; right: 0; height: 28px;
+  background: var(--bg-base); border-top: 1px solid var(--border-card);
+  display: flex; align-items: center; padding: 0 var(--space-lg);
+  font-size: 11px; color: var(--text-muted); gap: var(--space-lg); z-index: 100;
+}
+.statusbar-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--down-green); box-shadow: 0 0 6px rgba(46,189,133,0.5); }
+
+/* ---- SVG Filters ---- */
+.svg-defs { position: absolute; width: 0; height: 0; }
+
+/* ---- Back button ---- */
+.back-btn { cursor: pointer; color: var(--blue-interactive); font-size: 13px; display: flex; align-items: center; gap: 4px; user-select: none; }
+.back-btn:hover { color: var(--gold); }
+
+/* ---- Editable field ---- */
+.editable-row { display: flex; align-items: center; gap: var(--space-sm); }
+.editable-row .edit-icon { opacity: 0; cursor: pointer; font-size: 12px; color: var(--text-muted); transition: opacity var(--duration-fast); }
+.editable-row:hover .edit-icon { opacity: 1; }
+.editable-row .edit-icon:hover { color: var(--gold); }
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes pulse-glow { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+.glow-pulse { animation: pulse-glow 3s ease-in-out infinite; }
+
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+.shimmer-line {
+  background: linear-gradient(90deg, transparent 0%, rgba(201,168,92,0.4) 50%, transparent 100%);
+  background-size: 200% 100%; animation: shimmer 2s ease-in-out infinite;
+}
+</style>
+</head>
+<body>
+
+<svg class="svg-defs" aria-hidden="true">
+  <defs>
+    <filter id="goldGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur1"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur2"/>
+      <feColorMatrix in="blur1" type="matrix" values="0 0 0 0 0.788 0 0 0 0 0.659 0 0 0 0 0.361 0 0 0 0.5 0" result="glow1"/>
+      <feColorMatrix in="blur2" type="matrix" values="0 0 0 0 0.788 0 0 0 0 0.659 0 0 0 0 0.361 0 0 0 0.15 0" result="glow2"/>
+      <feMerge><feMergeNode in="glow2"/><feMergeNode in="glow1"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="gradA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgba(232,57,56,0.3)"/><stop offset="100%" stop-color="rgba(232,57,56,0.0)"/>
+    </linearGradient>
+    <linearGradient id="gradB" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgba(74,127,217,0.25)"/><stop offset="100%" stop-color="rgba(74,127,217,0.0)"/>
+    </linearGradient>
+    <linearGradient id="gradBench" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgba(136,153,180,0.12)"/><stop offset="100%" stop-color="rgba(136,153,180,0.0)"/>
+    </linearGradient>
+    <linearGradient id="gradProduct" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgba(201,168,92,0.30)"/><stop offset="100%" stop-color="rgba(201,168,92,0.0)"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="app-shell">
+
+  <!-- ============== TOP BAR ============== -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-logo">PL</div>
+      <div class="topbar-title">Portfolio<span>Lab</span></div>
+      <span class="topbar-version">v2.1</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn" onclick="openAccountModal()" title="管理账户">👤 账户管理</button>
+      <button class="btn btn-primary" onclick="openImportModal()">📥 导入数据</button>
+      <button class="btn btn-icon" title="设置">⚙</button>
+    </div>
+  </header>
+
+  <!-- ============== SIDEBAR ============== -->
+  <nav class="sidebar" id="sidebar">
+    <!-- 账户视图 -->
+    <div class="nav-section active" data-view="account">
+      <div class="nav-section-header" onclick="toggleNavSection(this)">
+        <span class="nav-icon">📊</span><span>账户视图</span><span class="nav-arrow">▶</span>
+      </div>
+      <div class="nav-subitems">
+        <div class="nav-subitem active" data-subview="account-overview" onclick="switchSubView('account','account-overview',this)">资产总览</div>
+        <div class="nav-subitem" data-subview="account-chart" onclick="switchSubView('account','account-chart',this)">净值走势</div>
+        <div class="nav-subitem" data-subview="account-ranking" onclick="switchSubView('account','account-ranking',this)">排行榜</div>
+      </div>
+    </div>
+    <!-- 持仓产品 -->
+    <div class="nav-section" data-view="holdings">
+      <div class="nav-section-header" onclick="toggleNavSection(this)">
+        <span class="nav-icon">📦</span><span>持仓产品</span><span class="nav-arrow">▶</span>
+      </div>
+      <div class="nav-subitems">
+        <div class="nav-subitem" data-subview="holdings-table" onclick="switchSubView('holdings','holdings-table',this)">持仓明细</div>
+        <div class="nav-subitem" data-subview="holdings-transactions" onclick="switchSubView('holdings','holdings-transactions',this)">交易流水</div>
+        <div class="nav-subitem" data-subview="holdings-compare" onclick="switchSubView('holdings','holdings-compare',this)">跨账户对比</div>
+        <div class="nav-subitem" data-subview="holdings-dividends" onclick="switchSubView('holdings','holdings-dividends',this)">分红清单</div>
+        <div class="nav-subitem" data-subview="holdings-product-curve" onclick="switchSubView('holdings','holdings-product-curve',this)">产品曲线</div>
+      </div>
+    </div>
+    <!-- 策略视图 -->
+    <div class="nav-section" data-view="strategy">
+      <div class="nav-section-header" onclick="toggleNavSection(this)">
+        <span class="nav-icon">🎯</span><span>策略视图</span><span class="nav-arrow">▶</span>
+      </div>
+      <div class="nav-subitems">
+        <div class="nav-subitem" data-subview="strategy-chart" onclick="switchSubView('strategy','strategy-chart',this)">策略走势</div>
+        <div class="nav-subitem" data-subview="strategy-ranking" onclick="switchSubView('strategy','strategy-ranking',this)">策略排行</div>
+        <div class="nav-subitem" data-subview="strategy-drilldown" onclick="switchSubView('strategy','strategy-drilldown',this)">策略下钻</div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============== MAIN CONTENT ============== -->
+  <main class="main-content" id="mainContent">
+
+    <!-- ============================================================
+         VIEW: 账户视图 — 资产总览 (default)
+         ============================================================ -->
+    <div class="view-panel active" id="view-account-overview">
+      <div class="section-header stagger-1">
+        <div>
+          <div class="section-title">资产总览</div>
+          <div class="section-subtitle">基于 MWRR（资金加权收益率）口径 · 最后更新 2026-07-08 09:30 · 现金/货基独立计算</div>
+        </div>
+        <div class="time-chips">
+          <span class="time-chip active">全部</span><span class="time-chip">今年以来</span><span class="time-chip">本月</span>
+        </div>
+      </div>
+
+      <div class="asset-cards-row">
+        <div class="asset-card stagger-2" id="card-account-a" onclick="highlightCard('card-account-a')">
+          <div class="asset-card-edit" onclick="event.stopPropagation();openAccountModal('a')" title="编辑账户">✎</div>
+          <div class="asset-card-header">
+            <div class="asset-card-account">
+              <div class="asset-card-avatar avatar-a">A</div>
+              <div>
+                <div class="asset-card-name">账户A</div>
+                <div class="asset-card-broker">A股 · CNY</div>
+              </div>
+            </div>
+            <span class="asset-card-tag tag-up">▲ 盈利</span>
+          </div>
+          <div class="asset-card-value">¥ 582,340</div>
+          <div class="asset-card-metrics">
+            <div><div class="metric-label">MWRR 年化收益</div><div class="metric-value up">+12.52%</div></div>
+            <div><div class="metric-label">累计投入本金</div><div class="metric-value neutral">¥ 500,000</div></div>
+            <div><div class="metric-label">当日盈亏</div><div class="metric-value up">+¥ 1,230</div></div>
+            <div><div class="metric-label">持仓产品数</div><div class="metric-value neutral">8 只</div></div>
+          </div>
+        </div>
+
+        <div class="asset-card stagger-3" id="card-account-b" onclick="highlightCard('card-account-b')">
+          <div class="asset-card-edit" onclick="event.stopPropagation();openAccountModal('b')" title="编辑账户">✎</div>
+          <div class="asset-card-header">
+            <div class="asset-card-account">
+              <div class="asset-card-avatar avatar-b">B</div>
+              <div>
+                <div class="asset-card-name">账户B</div>
+                <div class="asset-card-broker">基金 · CNY</div>
+              </div>
+            </div>
+            <span class="asset-card-tag tag-up">▲ 盈利</span>
+          </div>
+          <div class="asset-card-value">¥ 218,500</div>
+          <div class="asset-card-metrics">
+            <div><div class="metric-label">MWRR 年化收益</div><div class="metric-value up">+8.21%</div></div>
+            <div><div class="metric-label">累计投入本金</div><div class="metric-value neutral">¥ 195,000</div></div>
+            <div><div class="metric-label">当日盈亏</div><div class="metric-value down">-¥ 340</div></div>
+            <div><div class="metric-label">持仓产品数</div><div class="metric-value neutral">5 只</div></div>
+          </div>
+        </div>
+
+        <div class="asset-card accent stagger-4" id="card-total">
+          <div class="asset-card-header">
+            <div class="asset-card-account">
+              <div class="asset-card-avatar avatar-total">总</div>
+              <div>
+                <div class="asset-card-name">投资组合总计</div>
+                <div class="asset-card-broker">账户A + 账户B · CNY</div>
+              </div>
+            </div>
+            <span class="asset-card-tag tag-up">▲ 盈利</span>
+          </div>
+          <div class="asset-card-value lg">¥ 800,840</div>
+          <div class="asset-card-metrics">
+            <div><div class="metric-label">组合 MWRR 年化</div><div class="metric-value up">+10.84%</div></div>
+            <div><div class="metric-label">累计投入本金</div><div class="metric-value neutral">¥ 695,000</div></div>
+            <div><div class="metric-label">当日盈亏</div><div class="metric-value up">+¥ 890</div></div>
+            <div><div class="metric-label">现金 / 货基</div><div class="metric-value neutral">¥ 32,500</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header stagger-5">
+        <div><div class="section-title">月度数据导入流程</div><div class="section-subtitle">月初花 15 分钟，统一整理后导入</div></div>
+      </div>
+      <div class="flow-steps stagger-5">
+        <div class="flow-step active"><div class="flow-step-num">1</div><div class="flow-step-title">导出交易流水</div><div class="flow-step-desc">账户A + 账户B 导出上月记录</div></div>
+        <div class="flow-step"><div class="flow-step-num">2</div><div class="flow-step-title">整理到统一模板</div><div class="flow-step-desc">补充策略标签 · 分红再投 · 拆股</div></div>
+        <div class="flow-step"><div class="flow-step-num">3</div><div class="flow-step-title">上传校验入库</div><div class="flow-step-desc">四元组去重 · 前复权 · 增量追加</div></div>
+        <div class="flow-step"><div class="flow-step-num">4</div><div class="flow-step-title">Dashboard 查看</div><div class="flow-step-desc">账户 / 产品 / 策略三维分析</div></div>
+      </div>
+
+      <div class="import-panel stagger-6" onclick="openImportModal()">
+        <div class="import-icon">📥</div>
+        <div class="import-text">点击此处导入交易数据</div>
+        <div class="import-hint">支持 Excel 模板 (.xlsx) · 三 Sheet 结构 · 自动去重校验 · 增量追加不覆盖标签</div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         VIEW: 账户视图 — 净值走势
+         ============================================================ -->
+    <div class="view-panel" id="view-account-chart">
+      <div class="section-header stagger-1">
+        <div><div class="section-title">净值走势</div><div class="section-subtitle">多账户净值叠加 · 沪深300 基准对比 · MWRR 口径</div></div>
+        <div class="time-chips" id="chartTimeChips">
+          <span class="time-chip" data-months="3" onclick="updateChartRange(3,this)">近 3 月</span>
+          <span class="time-chip" data-months="6" onclick="updateChartRange(6,this)">近半年</span>
+          <span class="time-chip active" data-months="12" onclick="updateChartRange(12,this)">近 1 年</span>
+          <span class="time-chip" data-months="0" onclick="updateChartRange(0,this)">全部</span>
+        </div>
+      </div>
+      <div class="chart-container stagger-2" id="netValueChartContainer">
+        <div class="chart-header">
+          <span class="chart-title">净值走势对比</span>
+          <div class="chart-legend">
+            <span class="chart-legend-item"><span class="chart-legend-dot legend-a"></span>账户A</span>
+            <span class="chart-legend-item"><span class="chart-legend-dot legend-b"></span>账户B</span>
+            <span class="chart-legend-item"><span class="chart-legend-dot legend-bench"></span>沪深300</span>
+          </div>
+        </div>
+        <svg class="chart-svg" id="netValueChart" viewBox="0 0 1620 320" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="chart-tooltip" id="chartTooltip"></div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         VIEW: 账户视图 — 排行榜 (含总买入金额、总市值)
+         ============================================================ -->
+    <div class="view-panel" id="view-account-ranking">
+      <div class="section-header stagger-1">
+        <div><div class="section-title">账户排行榜</div><div class="section-subtitle">按年化收益率排序 · 含总买入金额和总市值 · 公平跨账户对比</div></div>
+        <div class="time-chips" id="rankingTimeChips">
+          <span class="time-chip" data-window="month" onclick="updateRanking('month',this)">本月</span>
+          <span class="time-chip" data-window="quarter" onclick="updateRanking('quarter',this)">近 1 季</span>
+          <span class="time-chip active" data-window="year" onclick="updateRanking('year',this)">近 1 年</span>
+          <span class="time-chip" data-window="all" onclick="updateRanking('all',this)">累计</span>
+        </div>
+      </div>
+      <div class="rankings-container stagger-2">
+        <table class="ranking-table" id="rankingTable">
+          <thead>
+            <tr>
+              <th>#</th><th>账户</th><th>年化收益率</th><th>绝对收益</th>
+              <th class="right">总买入金额</th><th class="right">总市值</th>
+              <th>vs 沪深300</th><th>收益分布</th>
+            </tr>
+          </thead>
+          <tbody id="rankingBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         VIEW: 持仓产品 — 持仓明细
+         ============================================================ -->
+    <div class="view-panel" id="view-holdings-table">
+      <div class="section-header stagger-1">
+        <div><div class="section-title">当前持仓明细</div><div class="section-subtitle">按市值排序 · 含年化收益率 · 不含已清仓产品（status=closed 的产品仅在曲线/策略/流水中显示）</div></div>
+      </div>
+      <div class="data-table-container stagger-2">
+        <div class="data-table-header">
+          <span style="font-size:13px;color:var(--text-secondary);">共 <span id="holdingsCount">13</span> 只产品（不含已清仓）</span>
+          <div class="data-table-search">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="搜索产品代码或名称..." oninput="filterHoldings(this.value)">
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr><th>产品</th><th>所属账户</th><th>持仓股数</th><th class="right">成本价</th><th class="right">现价</th><th class="right">市值</th><th class="right">盈亏金额</th><th class="right">盈亏率</th><th class="right">年化收益</th><th>策略标签</th></tr>
+            </thead>
+            <tbody id="holdingsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         VIEW: 持仓产品 — 交易流水
+         ============================================================ -->
+    <div class="view-panel" id="view-holdings-transactions">
+      <div class="section-header stagger-1">
+        <div><div class="section-title">交易流水</div><div class="section-subtitle">时间倒序 · 支持按产品和时间范围筛选 · 含已清仓产品的历史交易</div></div>
+      </div>
+      <div class="data-table-container stagger-2">
+        <div class="data-table-header">
+          <span style="font-size:13px;color:var(--text-secondary);">最近 50 条记录</span>
+          <div class="data-table-search"><span class="search-icon">🔍</span><input type="text" placeholder="筛选产品..."></div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead><tr><th>日期</th><th>账户</th><th>产品</th><th>类型</th><th class="right">股数</th><th class="right">成交价</th><th class="right">金额</th><th class="right">手续费</th><th>策略标签</th></tr></thead>
+            <tbody id="transactionsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         VIEW: 持仓产品 — 跨账户对比
+         ============================================================ -->
+    <div class="view-panel" id="view-holdings-compare">
+      <div class="section-header stagger-1">
+        <div><div class="section-title">跨账户同产品对比</div><div class="section-subtitle">同一产品在不同账户中的表现 · 年化收益率排序</div></div>
+      </div>
+      <div class="data-table-container stagger-2">
+        <table class="data-table">
+          <thead><tr><th>产品</th><th>账户A 年化收益</th><th>账户B 年化收益</th><th class="right">差异</th><th class="right">账户A 市值</th><th class="right">账户B 市值</th></tr></thead>
+          <tbody id="compareBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         VIEW: 持仓产品 — 分红清单
+         ============================================================ -->
+    <div class="view-panel" id="view-holdings-dividends">
+      <div class="section-header stagger-1">
+        <div><div class="section-title">分红事件清单</div><div class="section-subtitle">区分现金分红与红利再投 · 股数变化追踪 · 除权日市价计成本</div></div>
+      </div>
+      <div class="data-table-container stagger-2">
+        <table class="data-table">
+          <thead><tr><th>日期</th><th>产品</th><th>账户</th><th>分红类型</th><th class="right">每股分红</th><th class="right">新增股数</th><th class="right">除权日市价</th><th class="right">总金额</th></tr></thead>
+          <tbody id="dividendsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         VIEW: 持仓产品 — 产品曲线 (NEW in v2.1)
+         ============================================================ -->
+    <div class="view-panel" id="view-holdings-product-curve">
+      <div class="section-header stagger-1">
+        <div>
+          <div class="back-btn" onclick="switchSubView('holdings','holdings-table',document.querySelector('[data-subview=holdings-table]'))">← 返回持仓明细</div>
+          <div class="section-title" style="margin-top:8px;">单产品收益曲线</div>
+          <div class="section-subtitle">单选产品，查看净值走势 vs 沪深300基准 · 含已清仓产品（status=closed）</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:var(--space-md);">
+          <select id="productCurveSelect" onchange="renderProductCurve()" style="
+            padding:8px 12px; background:var(--bg-surface); border:1px solid var(--border-card);
+            border-radius:var(--radius-sm); color:var(--text-primary); font-family:var(--font-body);
+            font-size:13px; outline:none; cursor:pointer;
+          ">
+            <option value="600519">贵州茅台 (600519) — 账户A · 持仓中</option>
+            <option value="510300">沪深300ETF (510300) — 账户A · 持仓中</option>
+            <option value="159915">创业板ETF (159915) — 账户A · 持仓中</option>
+            <option value="300750">宁德时代 (300750) — 账户A · 持仓中</option>
+            <option value="161725">招商中证白酒 (161725) — 账户B · 持仓中</option>
+            <option value="005827">易方达蓝筹 (005827) — 账户B · 持仓中</option>
+            <option value="000001_closed">平安银行 (000001) — 账户A · 已清仓</option>
+          </select>
+          <div class="time-chips" id="productCurveTimeChips" style="margin-bottom:0;">
+            <span class="time-chip" data-months="3" onclick="updateProductCurveRange(3,this)">近 3 月</span>
+            <span class="time-chip active" data-months="12" onclick="updateProductCurveRange(12,this)">近 1 年</span>
+            <span class="time-chip" data-months="0" onclick="updateProductCurveRange(0,this)">全部</span>
+          </div>
+        </div>
+      </div>
+      <div class="chart-container stagger-2" id="productCurveContainer">
+        <div class="chart-header">
+          <span class="chart-title" id="productCurveTitle">贵州茅台 (600519) · 账户A</span>
+          <div class="chart-legend">
+            <span class="chart-legend-item"><span class="chart-legend-dot legend-product"></span>产品净值</span>
+            <span class="chart-legend-item"><span class="chart-legend-dot legend-bench"></span>沪深300</span>
+          </div>
+        </div>
+        <svg class="chart-svg" id="productCurveChart" viewBox="0 0 1620 320" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="chart-tooltip" id="productCurveTooltip"></div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         VIEW: 策略视图 — 策略走势 (含产品类型筛选器)
+         ============================================================ -->
+    <div class="view-panel" id="view-strategy-chart">
+      <div class="section-header stagger-1">
+        <div>
+          <div class="section-title">策略收益走势</div>
+          <div class="section-subtitle">规模加权合并策略净值 × 沪深300 基准 · 产品类型筛选</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:var(--space-lg);">
+          <div class="product-type-filter" id="strategyChartTypeFilter">
+            <label><input type="checkbox" checked onchange="onStrategyTypeFilterChange()" data-type="fund"><span class="filter-label-text">基金</span></label>
+            <label><input type="checkbox" onchange="onStrategyTypeFilterChange()" data-type="stock"><span class="filter-label-text">股票</span></label>
+          </div>
+          <div class="time-chips" style="margin-bottom:0;">
+            <span class="time-chip">近 3 月</span><span class="time-chip active">近 1 年</span><span class="time-chip">累计</span>
+          </div>
+        </div>
+      </div>
+      <div class="chart-container stagger-2">
+        <div class="chart-header">
+          <span class="chart-title">策略 vs 基准</span>
+          <div class="chart-legend">
+            <span class="chart-legend-item"><span class="chart-legend-dot legend-a"></span>量化多头</span>
+            <span class="chart-legend-item"><span class="chart-legend-dot legend-b"></span>价值投资</span>
+            <span class="chart-legend-item"><span class="chart-legend-dot legend-bench"></span>沪深300</span>
+          </div>
+        </div>
+        <svg class="chart-svg" id="strategyChart" viewBox="0 0 1620 320" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         VIEW: 策略视图 — 策略排行 (含产品类型筛选器)
+         ============================================================ -->
+    <div class="view-panel" id="view-strategy-ranking">
+      <div class="section-header stagger-1">
+        <div><div class="section-title">策略排行榜</div><div class="section-subtitle">按时间窗口收益率排名 · 规模加权 · 产品类型筛选</div></div>
+        <div style="display:flex;align-items:center;gap:var(--space-lg);">
+          <div class="product-type-filter" id="strategyRankingTypeFilter">
+            <label><input type="checkbox" checked onchange="renderStrategyRanking()" data-type="fund"><span class="filter-label-text">基金</span></label>
+            <label><input type="checkbox" onchange="renderStrategyRanking()" data-type="stock"><span class="filter-label-text">股票</span></label>
+          </div>
+          <div class="time-chips" style="margin-bottom:0;">
+            <span class="time-chip">本月</span><span class="time-chip active">近 1 年</span><span class="time-chip">累计</span>
+          </div>
+        </div>
+      </div>
+      <div class="rankings-container stagger-2">
+        <table class="ranking-table">
+          <thead><tr><th>#</th><th>策略名称</th><th>年化收益率</th><th>绝对收益</th><th>vs 沪深300</th><th>覆盖产品</th><th>收益分布</th></tr></thead>
+          <tbody id="strategyRankingBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         VIEW: 策略视图 — 策略下钻 (含产品类型筛选器)
+         ============================================================ -->
+    <div class="view-panel" id="view-strategy-drilldown">
+      <div class="section-header stagger-1">
+        <div><div class="section-title">策略下钻分析</div><div class="section-subtitle">点击展开策略 · 查看名下各产品收益曲线 · 支持产品类型筛选</div></div>
+        <div class="product-type-filter" id="strategyDrilldownTypeFilter">
+          <label><input type="checkbox" checked onchange="renderStrategyDrilldown()" data-type="fund"><span class="filter-label-text">基金</span></label>
+          <label><input type="checkbox" onchange="renderStrategyDrilldown()" data-type="stock"><span class="filter-label-text">股票</span></label>
+        </div>
+      </div>
+      <div class="strategy-list stagger-2" id="strategyDrilldownList"></div>
+    </div>
+
+  </main>
+
+  <!-- ============== STATUS BAR ============== -->
+  <div class="statusbar">
+    <span class="statusbar-dot"></span><span>数据同步正常</span><span>|</span>
+    <span>最后更新: 2026-07-08 09:30 CST</span><span>|</span>
+    <span>数据来源: 账户A + 账户B</span><span>|</span>
+    <span>基准: 沪深300 (000300)</span><span>|</span>
+    <span>v1 全量CNY · 单用户 · SQLite</span>
+    <span style="margin-left:auto;">PortfolioLab v2.1 · 设计阶段完成</span>
+  </div>
+
+  <!-- ============== MODAL: 导入数据 ============== -->
+  <div class="modal-overlay" id="importModal">
+    <div class="modal">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-lg);">
+        <div class="modal-title">导入交易数据</div>
+        <button class="btn btn-icon" onclick="closeImportModal()" style="font-size:18px;">✕</button>
+      </div>
+      <div class="modal-desc">上传按统一模板整理的 Excel 文件（三 Sheet），系统将自动校验、去重并增量入库。策略标签不会被覆盖。</div>
+      <div class="upload-zone" id="uploadZone" onclick="simulateUpload()">
+        <div class="upload-zone-icon">📁</div>
+        <div class="upload-zone-text">点击上传或拖拽文件到此处</div>
+        <div class="upload-zone-hint">支持 .xlsx · 文件名: portfolio_import_YYYYMMDD.xlsx</div>
+      </div>
+      <div class="template-download">
+        <span>📄</span><span>还没有模板？</span>
+        <a href="#" onclick="event.preventDefault();showToast('模板包含三个 Sheet: ① transactions 交易流水 ② cashflows 资金流水 ③ corporate_actions 公司事件')">下载导入模板</a>
+      </div>
+      <div style="margin-top:var(--space-lg);padding:var(--space-md);background:var(--bg-base);border-radius:var(--radius-sm);">
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">📋 导入流程</div>
+        <div style="font-size:12px;color:var(--text-secondary);line-height:1.8;">
+          ① 从账户A / 账户B 导出上月交易流水<br>
+          ② 手动整理到统一模板 (约10-15分钟) · 补充策略标签<br>
+          ③ 上传 → <span style="color:var(--gold);">格式校验</span> → <span style="color:var(--gold);">四元组去重</span> → <span style="color:var(--gold);">前复权</span> → 增量入库<br>
+          ④ 入库后自动更新净值快照和全部图表
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== MODAL: 账户管理 ============== -->
+  <div class="modal-overlay" id="accountModal">
+    <div class="modal">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-lg);">
+        <div class="modal-title" id="accountModalTitle">新建账户</div>
+        <button class="btn btn-icon" onclick="closeAccountModal()" style="font-size:18px;">✕</button>
+      </div>
+      <div class="modal-desc">账户元数据均为可选字段，保留极简设计。系统自动计算总买入金额和总市值。</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">账户名称</label>
+          <input class="form-input" id="acctName" placeholder="如：账户A">
+        </div>
+        <div class="form-group">
+          <label class="form-label">券商/平台</label>
+          <input class="form-input" id="acctBroker" placeholder="如：华泰证券">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">币种</label>
+          <input class="form-input" id="acctCurrency" value="CNY" placeholder="CNY">
+        </div>
+        <div class="form-group">
+          <label class="form-label">创建人 <span class="optional">(可选)</span></label>
+          <input class="form-input" id="acctCreatedBy" placeholder="输入姓名">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">联系人 <span class="optional">(可选)</span></label>
+          <input class="form-input" id="acctContactPerson" placeholder="联系人姓名">
+        </div>
+        <div class="form-group">
+          <label class="form-label">联系电话 <span class="optional">(可选)</span></label>
+          <input class="form-input" id="acctContactPhone" placeholder="手机号码">
+        </div>
+      </div>
+
+      <!-- 账户列表 -->
+      <div style="margin-top:var(--space-lg);">
+        <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:var(--space-md);">现有账户</div>
+        <table class="data-table" style="font-size:12px;">
+          <thead>
+            <tr><th>名称</th><th>券商</th><th>币种</th><th>联系人</th><th>电话</th><th>创建人</th><th>创建时间</th><th class="right">总买入金额</th><th class="right">总市值</th><th></th></tr>
+          </thead>
+          <tbody id="accountListBody"></tbody>
+        </table>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn" onclick="closeAccountModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveAccount()">保存账户</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== TOAST ============== -->
+  <div class="toast" id="toast">
+    <span style="color:var(--down-green);font-size:18px;">✓</span>
+    <span id="toastMsg"></span>
+  </div>
+
+</div>
+
+<!-- ============================================================
+     SCRIPTS
+     ============================================================ -->
+<script>
+// ============================================================
+// DATA STORE
+// ============================================================
+const accounts = [
+  { name:'账户A', broker:'华泰证券', currency:'CNY', contactPerson:'张三', contactPhone:'138****6789', createdBy:'张三', createdAt:'2024-01-10', totalBuy:520000, totalValue:558000 },
+  { name:'账户B', broker:'支付宝基金', currency:'CNY', contactPerson:'张三', contactPhone:'138****6789', createdBy:'张三', createdAt:'2024-03-15', totalBuy:200000, totalValue:216000 },
+];
+
+const rankings = {
+  month: [
+    { name:'账户A', broker:'华泰证券', ret:5.23, amt:30200, vs300:2.1, pct:52, totalBuy:520000, totalValue:558000 },
+    { name:'账户B', broker:'支付宝基金', ret:3.81, amt:8300, vs300:0.7, pct:38, totalBuy:200000, totalValue:216000 },
+  ],
+  quarter: [
+    { name:'账户A', broker:'华泰证券', ret:8.95, amt:51200, vs300:4.2, pct:90, totalBuy:520000, totalValue:558000 },
+    { name:'账户B', broker:'支付宝基金', ret:5.42, amt:11800, vs300:0.7, pct:54, totalBuy:200000, totalValue:216000 },
+  ],
+  year: [
+    { name:'账户A', broker:'华泰证券', ret:12.52, amt:82340, vs300:7.8, pct:100, totalBuy:520000, totalValue:558000 },
+    { name:'账户B', broker:'支付宝基金', ret:8.21, amt:23500, vs300:3.5, pct:66, totalBuy:200000, totalValue:216000 },
+  ],
+  all: [
+    { name:'账户A', broker:'华泰证券', ret:18.34, amt:109500, vs300:10.1, pct:100, totalBuy:520000, totalValue:558000 },
+    { name:'账户B', broker:'支付宝基金', ret:11.56, amt:31000, vs300:5.3, pct:72, totalBuy:200000, totalValue:216000 },
+  ],
+};
+
+const holdings = [
+  { product:'贵州茅台', code:'600519', acct:'a', type:'stock', shares:100, cost:1680, price:1850, value:185000, pnl:17000, pnlPct:10.12, annual:14.2, strategy:'价值投资', status:'open' },
+  { product:'沪深300ETF', code:'510300', acct:'a', type:'fund', shares:20000, cost:3.95, price:4.25, value:85000, pnl:6000, pnlPct:7.59, annual:9.8, strategy:'核心仓位', status:'open' },
+  { product:'创业板ETF', code:'159915', acct:'a', type:'fund', shares:25000, cost:2.30, price:2.48, value:62000, pnl:4500, pnlPct:7.83, annual:18.5, strategy:'量化多头', status:'open' },
+  { product:'宁德时代', code:'300750', acct:'a', type:'stock', shares:200, cost:185, price:210, value:42000, pnl:5000, pnlPct:13.51, annual:22.3, strategy:'量化多头', status:'open' },
+  { product:'中证500ETF', code:'510500', acct:'a', type:'fund', shares:5000, cost:6.10, price:5.60, value:28000, pnl:-2500, pnlPct:-8.20, annual:-3.1, strategy:'量化多头', status:'open' },
+  { product:'招商银行', code:'600036', acct:'a', type:'stock', shares:3000, cost:36.5, price:38.2, value:114600, pnl:5100, pnlPct:4.66, annual:6.1, strategy:'价值投资', status:'open' },
+  { product:'比亚迪', code:'002594', acct:'a', type:'stock', shares:150, cost:240, price:260, value:39000, pnl:3000, pnlPct:8.33, annual:15.8, strategy:'核心仓位', status:'open' },
+  { product:'科创50ETF', code:'588000', acct:'a', type:'fund', shares:30000, cost:0.89, price:0.95, value:28500, pnl:1800, pnlPct:6.74, annual:11.2, strategy:'量化多头', status:'open' },
+  { product:'天弘沪深300', code:'000961', acct:'b', type:'fund', shares:35000, cost:1.18, price:1.20, value:42000, pnl:700, pnlPct:1.69, annual:11.8, strategy:'核心仓位', status:'open' },
+  { product:'招商中证白酒', code:'161725', acct:'b', type:'fund', shares:28000, cost:1.38, price:1.52, value:42560, pnl:3920, pnlPct:10.14, annual:16.2, strategy:'价值投资', status:'open' },
+  { product:'易方达蓝筹', code:'005827', acct:'b', type:'fund', shares:20000, cost:2.15, price:2.32, value:46400, pnl:3400, pnlPct:7.91, annual:12.5, strategy:'价值投资', status:'open' },
+  { product:'中证500ETF联接', code:'002903', acct:'b', type:'fund', shares:20000, cost:1.72, price:1.75, value:35000, pnl:600, pnlPct:1.74, annual:5.6, strategy:'核心仓位', status:'open' },
+  { product:'货币基金', code:'000638', acct:'b', type:'money_mkt', shares:52500, cost:1.00, price:1.00, value:52500, pnl:0, pnlPct:0, annual:2.1, strategy:'现金管理', status:'open' },
+  { product:'平安银行', code:'000001', acct:'a', type:'stock', shares:0, cost:12.5, price:14.2, value:0, pnl:8500, pnlPct:13.60, annual:18.2, strategy:'价值投资', status:'closed' },
+];
+
+const transactions = [
+  { date:'2026-07-03', acct:'账户A', product:'宁德时代', code:'300750', type:'buy', shares:50, price:208, amount:10400, fee:5, strategy:'量化多头' },
+  { date:'2026-06-28', acct:'账户A', product:'贵州茅台', code:'600519', type:'buy', shares:30, price:1820, amount:54600, fee:5, strategy:'价值投资' },
+  { date:'2026-06-15', acct:'账户B', product:'招商中证白酒', code:'161725', type:'buy', shares:5000, price:1.45, amount:7250, fee:0, strategy:'价值投资' },
+  { date:'2026-05-20', acct:'账户A', product:'中证500ETF', code:'510500', type:'sell', shares:2000, price:5.80, amount:11600, fee:5, strategy:'量化多头' },
+  { date:'2026-05-10', acct:'账户B', product:'易方达蓝筹', code:'005827', type:'buy', shares:8000, price:2.20, amount:17600, fee:0, strategy:'价值投资' },
+  { date:'2026-04-22', acct:'账户A', product:'科创50ETF', code:'588000', type:'buy', shares:15000, price:0.91, amount:13650, fee:5, strategy:'量化多头' },
+  { date:'2026-04-01', acct:'账户A', product:'比亚迪', code:'002594', type:'buy', shares:50, price:245, amount:12250, fee:5, strategy:'核心仓位' },
+  { date:'2026-03-15', acct:'账户B', product:'天弘沪深300', code:'000961', type:'buy', shares:15000, price:1.19, amount:17850, fee:0, strategy:'核心仓位' },
+  { date:'2026-02-10', acct:'账户A', product:'平安银行', code:'000001', type:'sell', shares:500, price:14.2, amount:7100, fee:5, strategy:'价值投资', note:'已清仓' },
+];
+
+const dividends = [
+  { date:'2025-06-15', product:'贵州茅台', code:'600519', acct:'账户A', type:'现金分红', perShare:25.90, newShares:0, exPrice:1850, totalAmount:2590 },
+  { date:'2025-04-20', product:'招商中证白酒', code:'161725', acct:'账户B', type:'红利再投', perShare:0.52, newShares:356, exPrice:1.42, totalAmount:505 },
+  { date:'2025-03-10', product:'沪深300ETF', code:'510300', acct:'账户A', type:'现金分红', perShare:0.88, newShares:0, exPrice:4.25, totalAmount:880 },
+];
+
+const strategies = [
+  {
+    name:'量化多头', desc:'基于多因子模型的量化选股策略 · 偏向中小盘成长', ret:18.5, amt:43100, vs300:13.8, pct:100,
+    products: [
+      { name:'创业板ETF', code:'159915', type:'fund', ret:18.5, weight:'35%' },
+      { name:'宁德时代', code:'300750', type:'stock', ret:22.3, weight:'24%' },
+      { name:'科创50ETF', code:'588000', type:'fund', ret:11.2, weight:'18%' },
+      { name:'中证500ETF', code:'510500', type:'fund', ret:-3.1, weight:'15%' },
+      { name:'其他', code:'—', type:'fund', ret:8.4, weight:'8%' },
+    ]
+  },
+  {
+    name:'价值投资', desc:'长期持有优质蓝筹 · 消费 + 金融为核心', ret:12.8, amt:52300, vs300:8.1, pct:69,
+    products: [
+      { name:'贵州茅台', code:'600519', type:'stock', ret:14.2, weight:'38%' },
+      { name:'招商中证白酒', code:'161725', type:'fund', ret:16.2, weight:'22%' },
+      { name:'易方达蓝筹', code:'005827', type:'fund', ret:12.5, weight:'20%' },
+      { name:'招商银行', code:'600036', type:'stock', ret:6.1, weight:'20%' },
+    ]
+  },
+  {
+    name:'核心仓位', desc:'宽基指数定投 · 分散风险 · 稳定底仓', ret:8.6, amt:21500, vs300:3.9, pct:49,
+    products: [
+      { name:'沪深300ETF', code:'510300', type:'fund', ret:9.8, weight:'30%' },
+      { name:'天弘沪深300', code:'000961', type:'fund', ret:11.8, weight:'25%' },
+      { name:'比亚迪', code:'002594', type:'stock', ret:15.8, weight:'22%' },
+      { name:'中证500ETF联接', code:'002903', type:'fund', ret:5.6, weight:'23%' },
+    ]
+  },
+];
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function toggleNavSection(header) {
+  const section = header.parentElement;
+  const wasActive = section.classList.contains('active');
+  document.querySelectorAll('.nav-section').forEach(s => s.classList.remove('active'));
+  if (!wasActive) section.classList.add('active');
+}
+
+function switchSubView(view, subview, el) {
+  document.querySelectorAll('.nav-subitem').forEach(i => i.classList.remove('active'));
+  if (el) el.classList.add('active');
+
+  const section = el ? el.closest('.nav-section') : document.querySelector(`.nav-section[data-view="${view}"]`);
+  if (section) section.classList.add('active');
+
+  document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+  const panel = document.getElementById('view-' + subview);
+  if (!panel) return;
+  panel.classList.add('active');
+
+  // Re-trigger animations
+  panel.querySelectorAll('[class*="stagger-"]').forEach(el => {
+    el.style.animation = 'none'; el.offsetHeight; el.style.animation = '';
+  });
+
+  // Render content
+  const renders = {
+    'account-ranking': ()=>renderRanking('year'),
+    'holdings-table': renderHoldings,
+    'holdings-transactions': renderTransactions,
+    'holdings-compare': renderCompare,
+    'holdings-dividends': renderDividends,
+    'holdings-product-curve': ()=>{ setTimeout(()=>renderProductCurve(),100); },
+    'strategy-drilldown': renderStrategyDrilldown,
+    'strategy-ranking': ()=>{ setTimeout(()=>renderStrategyRanking(),100); },
+    'account-chart': ()=>{ setTimeout(()=>renderNetValueChart(12),100); },
+    'strategy-chart': ()=>{ setTimeout(()=>renderStrategyChart(),100); },
+  };
+  if (renders[subview]) renders[subview]();
+
+  document.getElementById('mainContent').scrollTop = 0;
+}
+
+// ============================================================
+// RANKING (v2.1: 含总买入金额 + 总市值)
+// ============================================================
+function updateRanking(window, chip) {
+  document.querySelectorAll('#rankingTimeChips .time-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  renderRanking(window);
+}
+
+function renderRanking(window) {
+  const data = rankings[window] || rankings.year;
+  const tbody = document.getElementById('rankingBody');
+  if (!tbody) return;
+  tbody.innerHTML = data.map((r,i) => `
+    <tr class="rank-${i+1}">
+      <td><span class="rank-num">${i+1}</span></td>
+      <td><div class="rank-account-name">${r.name}</div><div class="rank-account-broker">${r.broker} · ${window==='all'?'CNY':'CNY'}</div></td>
+      <td><span class="rank-return up">+${r.ret}%</span></td>
+      <td><span class="rank-amount">+¥ ${r.amt.toLocaleString()}</span></td>
+      <td class="right"><span class="rank-amount">¥ ${r.totalBuy.toLocaleString()}</span></td>
+      <td class="right"><span class="rank-amount" style="color:var(--text-primary);font-weight:600;">¥ ${r.totalValue.toLocaleString()}</span></td>
+      <td><span style="color:var(--up-red);font-family:var(--font-mono);font-size:13px;">+${r.vs300}%</span></td>
+      <td><div style="display:flex;align-items:center;gap:8px;"><div class="rank-bar-bg"><div class="rank-bar-fill up" style="width:${r.pct}%"></div></div><span style="font-size:11px;color:var(--text-muted);">${r.pct}%</span></div></td>
+    </tr>
+  `).join('');
+}
+
+// ============================================================
+// HOLDINGS
+// ============================================================
+function renderHoldings(filter='') {
+  const tbody = document.getElementById('holdingsBody');
+  if (!tbody) return;
+  let data = holdings.filter(h => h.status === 'open');
+  if (filter) { const q = filter.toLowerCase(); data = data.filter(h => h.product.includes(q) || h.code.includes(q) || h.strategy.includes(q)); }
+  document.getElementById('holdingsCount').textContent = data.length;
+
+  tbody.innerHTML = data.map(h => `
+    <tr class="clickable" onclick="viewProductCurve('${h.code}')" title="点击查看产品曲线">
+      <td><div class="product-name">${h.product}</div><div class="product-code">${h.code}</div></td>
+      <td><span class="account-badge ${h.acct==='a'?'badge-a':'badge-b'}">${h.acct==='a'?'账户A':'账户B'}</span></td>
+      <td class="cell-mono">${h.shares.toLocaleString()}</td>
+      <td class="cell-mono right">¥ ${h.cost.toFixed(2)}</td>
+      <td class="cell-mono right">¥ ${h.price.toFixed(2)}</td>
+      <td class="cell-mono right" style="font-weight:600;">¥ ${h.value.toLocaleString()}</td>
+      <td class="cell-mono right ${h.pnl>=0?'cell-up':'cell-down'}">${h.pnl>=0?'+':''}¥ ${h.pnl.toLocaleString()}</td>
+      <td class="cell-mono right ${h.pnlPct>=0?'cell-up':'cell-down'}">${h.pnlPct>=0?'+':''}${h.pnlPct}%</td>
+      <td class="cell-mono right ${h.annual>=0?'cell-up':'cell-down'}">${h.annual>=0?'+':''}${h.annual}%</td>
+      <td><span class="strategy-tag">${h.strategy}</span></td>
+    </tr>
+  `).join('');
+}
+
+function filterHoldings(q) { renderHoldings(q); }
+
+function viewProductCurve(code) {
+  const select = document.getElementById('productCurveSelect');
+  if (select) {
+    for (let i = 0; i < select.options.length; i++) {
+      if (select.options[i].value.startsWith(code)) { select.selectedIndex = i; break; }
+    }
+  }
+  switchSubView('holdings', 'holdings-product-curve', document.querySelector('[data-subview=holdings-product-curve]'));
+}
+
+// ============================================================
+// TRANSACTIONS
+// ============================================================
+function renderTransactions() {
+  const tbody = document.getElementById('transactionsBody');
+  if (!tbody) return;
+  tbody.innerHTML = transactions.map(t => `
+    <tr>
+      <td style="font-family:var(--font-mono);font-size:12px;">${t.date}${t.note?' <span style="font-size:10px;color:var(--text-muted);">('+t.note+')</span>':''}</td>
+      <td><span class="account-badge ${t.acct==='账户A'?'badge-a':'badge-b'}">${t.acct}</span></td>
+      <td><span class="product-name">${t.product}</span> <span class="product-code">${t.code}</span></td>
+      <td><span style="color:${t.type==='buy'?'var(--up-red)':'var(--down-green)'};font-weight:600;">${t.type==='buy'?'买入':'卖出'}</span></td>
+      <td class="cell-mono right">${t.shares.toLocaleString()}</td>
+      <td class="cell-mono right">¥ ${t.price.toFixed(2)}</td>
+      <td class="cell-mono right" style="font-weight:600;">¥ ${t.amount.toLocaleString()}</td>
+      <td class="cell-mono right" style="color:var(--text-muted);">¥ ${t.fee.toFixed(2)}</td>
+      <td><span class="strategy-tag">${t.strategy}</span></td>
+    </tr>
+  `).join('');
+}
+
+// ============================================================
+// COMPARE
+// ============================================================
+function renderCompare() {
+  const tbody = document.getElementById('compareBody');
+  if (!tbody) return;
+  tbody.innerHTML = [
+    { name:'沪深300ETF', code:'510300', aRet:14.2, bRet:11.8, diff:2.4, aVal:85000, bVal:42000 },
+    { name:'中证500ETF', code:'510500', aRet:-3.1, bRet:5.6, diff:8.7, aVal:28000, bVal:35000 },
+    { name:'创业板ETF', code:'159915', aRet:18.5, bRet:null, diff:null, aVal:62000, bVal:null },
+  ].map(r => `
+    <tr>
+      <td><span class="product-name">${r.name}</span> <span class="product-code">${r.code}</span></td>
+      <td class="cell-mono ${r.aRet>=0?'cell-up':'cell-down'}">${r.aRet!=null?(r.aRet>=0?'+':'')+r.aRet+'%':'—'}</td>
+      <td class="cell-mono ${r.bRet!=null&&r.bRet>=0?'cell-up':r.bRet!=null?'cell-down':''}">${r.bRet!=null?(r.bRet>=0?'+':'')+r.bRet+'%':'—'}</td>
+      <td class="cell-mono right ${r.diff!=null&&r.diff>=0?'cell-up':'cell-down'}">${r.diff!=null?(r.diff>=0?'+':'')+r.diff+'%':'—'}</td>
+      <td class="cell-mono right">${r.aVal?'¥ '+r.aVal.toLocaleString():'—'}</td>
+      <td class="cell-mono right">${r.bVal?'¥ '+r.bVal.toLocaleString():'—'}</td>
+    </tr>
+  `).join('');
+}
+
+// ============================================================
+// DIVIDENDS
+// ============================================================
+function renderDividends() {
+  const tbody = document.getElementById('dividendsBody');
+  if (!tbody) return;
+  tbody.innerHTML = dividends.map(d => `
+    <tr>
+      <td style="font-family:var(--font-mono);font-size:12px;">${d.date}</td>
+      <td><span class="product-name">${d.product}</span> <span class="product-code">${d.code}</span></td>
+      <td><span class="account-badge ${d.acct==='账户A'?'badge-a':'badge-b'}">${d.acct}</span></td>
+      <td style="color:${d.type==='现金分红'?'var(--gold)':'var(--blue-benchmark)'};font-weight:500;">${d.type}</td>
+      <td class="cell-mono right">¥ ${d.perShare.toFixed(2)}</td>
+      <td class="cell-mono right">${d.newShares>0?'<span class="cell-up">+'+d.newShares.toLocaleString()+' 份</span>':'—'}</td>
+      <td class="cell-mono right">¥ ${d.exPrice.toFixed(2)}</td>
+      <td class="cell-mono right cell-up">+¥ ${d.totalAmount.toLocaleString()}</td>
+    </tr>
+  `).join('');
+}
+
+// ============================================================
+// PRODUCT CURVE (v2.1 new)
+// ============================================================
+let productCurveMonths = 12;
+
+function renderProductCurve() {
+  const svg = document.getElementById('productCurveChart');
+  const select = document.getElementById('productCurveSelect');
+  if (!svg || !select) return;
+
+  const opt = select.options[select.selectedIndex];
+  document.getElementById('productCurveTitle').textContent = opt.textContent;
+
+  const months = productCurveMonths || 24;
+  const points = months;
+  const W = 1620, H = 320;
+  const pad = { top: 20, right: 40, bottom: 30, left: 50 };
+  const chartW = W - pad.left - pad.right, chartH = H - pad.top - pad.bottom;
+
+  let pv = 1.0, bv = 1.0;
+  const pData = [], bData = [];
+  const hasBias = opt.value.includes('300750') || opt.value.includes('159915');
+  const isClosed = opt.value.includes('closed');
+
+  for (let i = 0; i <= points; i++) {
+    const prand = hasBias ? (Math.random() - 0.28) * 0.05 : (Math.random() - 0.36) * 0.04;
+    pv *= (1 + prand);
+    bv *= (1 + (Math.random() - 0.42) * 0.025);
+    pv = Math.max(0.80, Math.min(1.35, pv));
+    bv = Math.max(0.90, Math.min(1.12, bv));
+    pData.push(pv); bData.push(bv);
+  }
+
+  if (isClosed) {
+    for (let i = Math.floor(points * 0.8); i <= points; i++) pData[i] = pData[Math.floor(points * 0.8)];
+  }
+
+  const all = [...pData, ...bData];
+  const yMin = Math.floor(Math.min(...all) * 0.98 * 100) / 100;
+  const yMax = Math.ceil(Math.max(...all) * 1.02 * 100) / 100;
+  const yRange = yMax - yMin;
+
+  function x(i) { return pad.left + (i/points)*chartW; }
+  function y(v) { return pad.top + chartH - ((v-yMin)/yRange)*chartH; }
+  function path(vals) { return vals.map((v,i)=>`${i===0?'M':'L'} ${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' '); }
+  function area(vals, gradId) {
+    const line = vals.map((v,i)=>`L ${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+    return `M ${x(0).toFixed(1)} ${H-pad.bottom} L ${x(0).toFixed(1)} ${y(vals[0]).toFixed(1)} ${line} L ${x(vals.length-1).toFixed(1)} ${H-pad.bottom} Z`;
+  }
+
+  let grid = '';
+  for (let i=0;i<=5;i++) {
+    const val = yMin + (yRange*i/5);
+    const gy = y(val);
+    grid += `<line x1="${pad.left}" x2="${W-pad.right}" y1="${gy.toFixed(1)}" y2="${gy.toFixed(1)}" class="grid-line"/>`;
+    grid += `<text x="${pad.left-8}" y="${gy+4}" text-anchor="end" class="axis-label">${val.toFixed(2)}</text>`;
+  }
+
+  svg.innerHTML = `
+    ${grid}
+    <path d="${area(bData,'gradBench')}" fill="url(#gradBench)" stroke="none"/>
+    <path d="${area(pData,'gradProduct')}" fill="url(#gradProduct)" stroke="none"/>
+    <path d="${path(bData)}" fill="none" stroke="#5A6980" stroke-width="1" stroke-dasharray="6,3" opacity="0.7"/>
+    <path d="${path(pData)}" fill="none" stroke="#C9A85C" stroke-width="2.5" opacity="0.95" filter="url(#goldGlow)"/>
+    ${isClosed ? `<text x="${x(Math.floor(points*0.8))}" y="${y(pData[Math.floor(points*0.8)])-12}" text-anchor="middle" fill="#5A6980" font-size="10px" font-family="var(--font-body)">已清仓</text>` : ''}
+  `;
+}
+
+function updateProductCurveRange(months, chip) {
+  document.querySelectorAll('#productCurveTimeChips .time-chip').forEach(c=>c.classList.remove('active'));
+  chip.classList.add('active');
+  productCurveMonths = months;
+  renderProductCurve();
+}
+
+// ============================================================
+// STRATEGY RANKING
+// ============================================================
+function getSelectedTypes(filterId) {
+  const container = document.getElementById(filterId);
+  if (!container) return ['fund','stock'];
+  const checks = container.querySelectorAll('input[type="checkbox"]');
+  const types = [];
+  checks.forEach(c => { if (c.checked) types.push(c.dataset.type); });
+  return types.length ? types : ['fund','stock'];
+}
+
+function onStrategyTypeFilterChange() {
+  renderStrategyRanking();
+  renderStrategyDrilldown();
+}
+
+function renderStrategyRanking() {
+  const tbody = document.getElementById('strategyRankingBody');
+  if (!tbody) return;
+  const types = getSelectedTypes('strategyRankingTypeFilter');
+
+  const filtered = strategies.map(s => {
+    const filteredProds = s.products.filter(p => types.includes(p.type));
+    if (filteredProds.length === 0) return null;
+    const totalWeight = filteredProds.reduce((sum,p)=>sum+parseFloat(p.weight),0);
+    const scaledRet = filteredProds.reduce((sum,p)=>sum+p.ret*parseFloat(p.weight),0)/totalWeight;
+    return { ...s, ret: parseFloat(scaledRet.toFixed(1)), productCount: filteredProds.length };
+  }).filter(Boolean);
+
+  tbody.innerHTML = filtered.map((s,i) => `
+    <tr class="rank-${i+1}">
+      <td><span class="rank-num">${i+1}</span></td>
+      <td><div class="rank-account-name">${s.name}</div><div style="font-size:11px;color:var(--text-muted);">${s.desc}</div></td>
+      <td><span class="rank-return up">+${s.ret}%</span></td>
+      <td><span class="rank-amount">+¥ ${s.amt.toLocaleString()}</span></td>
+      <td><span style="color:var(--up-red);font-family:var(--font-mono);font-size:13px;">+${s.vs300}%</span></td>
+      <td><span style="font-size:13px;">${s.productCount} 只产品</span></td>
+      <td><div style="display:flex;align-items:center;gap:8px;"><div class="rank-bar-bg"><div class="rank-bar-fill up" style="width:${s.pct}%"></div></div><span style="font-size:11px;color:var(--text-muted);">${s.pct}%</span></div></td>
+    </tr>
+  `).join('');
+}
+
+// ============================================================
+// STRATEGY DRILLDOWN
+// ============================================================
+function renderStrategyDrilldown() {
+  const container = document.getElementById('strategyDrilldownList');
+  if (!container) return;
+  const types = getSelectedTypes('strategyDrilldownTypeFilter');
+
+  container.innerHTML = strategies.map((s,i) => {
+    const filteredProds = s.products.filter(p => types.includes(p.type));
+    if (filteredProds.length === 0) return '';
+    const totalWeight = filteredProds.reduce((sum,p)=>sum+parseFloat(p.weight),0);
+    const scaledRet = filteredProds.reduce((sum,p)=>sum+p.ret*parseFloat(p.weight),0)/totalWeight;
+    const displayRet = parseFloat(scaledRet.toFixed(1));
+
+    return `
+    <div class="strategy-card" onclick="toggleStrategyCard(this)">
+      <div class="strategy-card-main">
+        <div class="strategy-rank">${String(i+1).padStart(2,'0')}</div>
+        <div class="strategy-info"><div class="strategy-name">${s.name}</div><div class="strategy-desc">${s.desc}</div></div>
+        <div class="strategy-metric"><div class="strategy-metric-value up">+${displayRet}%</div><div class="strategy-metric-label">年化收益率 · 规模加权</div></div>
+        <div class="strategy-metric"><div class="strategy-metric-value" style="color:var(--text-primary);">¥${s.amt.toLocaleString()}</div><div class="strategy-metric-label">绝对收益</div></div>
+        <span class="strategy-expand-icon">▼</span>
+      </div>
+      <div class="strategy-drilldown">
+        <div class="strategy-drilldown-inner">
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">名下产品 · 按权重排序 (当前筛选: ${types.map(t=>t==='fund'?'基金':'股票').join(' + ')})</div>
+          ${filteredProds.map(p => `
+            <div class="strategy-product-row">
+              <span><span class="product-name">${p.name}</span><span class="product-code" style="margin-left:8px;">${p.code}</span><span style="font-size:10px;color:var(--text-muted);margin-left:6px;">${p.type==='fund'?'基金':'股票'}</span></span>
+              <span style="color:var(--text-secondary);font-size:12px;">权重 ${p.weight}</span>
+              <span class="cell-mono ${p.ret>=0?'cell-up':'cell-down'}">${p.ret>=0?'+':''}${p.ret}%</span>
+              <span class="view-curve" onclick="event.stopPropagation();viewProductCurve('${p.code}')">📈 查看曲线</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+    `;
+  }).join('');
+}
+
+function toggleStrategyCard(card) { card.classList.toggle('expanded'); }
+
+// ============================================================
+// SVG CHARTS
+// ============================================================
+function generateChartData(months) {
+  const points = months === 0 ? 24 : months === 3 ? 14 : months === 6 ? 26 : 12;
+  const data = { a:[], b:[], bench:[], labels:[] };
+  let aV=1.0, bV=1.0, benchV=1.0;
+  for (let i=0;i<=points;i++) {
+    aV *= (1+(Math.random()-0.35)*0.04); aV = Math.max(0.85,Math.min(1.25,aV));
+    bV *= (1+(Math.random()-0.38)*0.03); bV = Math.max(0.88,Math.min(1.18,bV));
+    benchV *= (1+(Math.random()-0.42)*0.025); benchV = Math.max(0.90,Math.min(1.12,benchV));
+    data.a.push(aV); data.b.push(bV); data.bench.push(benchV);
+    data.labels.push(`${(i%12)+1}月`);
+  }
+  return data;
+}
+
+function renderNetValueChart(months) {
+  const svg = document.getElementById('netValueChart');
+  if (!svg) return;
+
+  const data = generateChartData(months);
+  const W=1620, H=320, pad={top:20,right:40,bottom:30,left:50};
+  const chartW=W-pad.left-pad.right, chartH=H-pad.top-pad.bottom;
+
+  const all=[...data.a,...data.b,...data.bench];
+  const yMin=Math.floor(Math.min(...all)*0.98*100)/100;
+  const yMax=Math.ceil(Math.max(...all)*1.02*100)/100;
+  const yRange=yMax-yMin;
+
+  function x(i){return pad.left+(i/(data.a.length-1))*chartW;}
+  function y(v){return pad.top+chartH-((v-yMin)/yRange)*chartH;}
+  function path(vals){return vals.map((v,i)=>`${i===0?'M':'L'} ${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');}
+  function area(vals,gradId){
+    const line=vals.map((v,i)=>`L ${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+    return `M ${x(0).toFixed(1)} ${H-pad.bottom} L ${x(0).toFixed(1)} ${y(vals[0]).toFixed(1)} ${line} L ${x(vals.length-1).toFixed(1)} ${H-pad.bottom} Z`;
+  }
+
+  let grid='';
+  for(let i=0;i<=5;i++){const val=yMin+(yRange*i/5);const gy=y(val);grid+=`<line x1="${pad.left}" x2="${W-pad.right}" y1="${gy.toFixed(1)}" y2="${gy.toFixed(1)}" class="grid-line"/><text x="${pad.left-8}" y="${gy+4}" text-anchor="end" class="axis-label">${val.toFixed(2)}</text>`;}
+  const li=Math.max(1,Math.floor(data.labels.length/6));
+  let xl='';
+  for(let i=0;i<data.labels.length;i+=li) xl+=`<text x="${x(i).toFixed(1)}" y="${H-8}" text-anchor="middle" class="axis-label">${data.labels[i]}</text>`;
+
+  svg.innerHTML=`${grid}${xl}<path d="${area(data.bench,'gradBench')}" fill="url(#gradBench)" stroke="none"/><path d="${area(data.b,'gradB')}" fill="url(#gradB)" stroke="none"/><path d="${area(data.a,'gradA')}" fill="url(#gradA)" stroke="none"/><path d="${path(data.bench)}" fill="none" stroke="#5A6980" stroke-width="1" stroke-dasharray="6,3" opacity="0.7"/><path d="${path(data.b)}" fill="none" stroke="#4A7FD9" stroke-width="2" opacity="0.9"/><path d="${path(data.a)}" fill="none" stroke="#E83938" stroke-width="2.5" opacity="0.95" filter="url(#goldGlow)"/>`;
+
+  svg._chartData=data; svg._chartHelpers={x,y,pad};
+  attachChartInteraction('netValueChart','chartTooltip',[{key:'a',label:'账户A',color:'#E83938'},{key:'b',label:'账户B',color:'#4A7FD9'},{key:'bench',label:'沪深300',color:'#8899B4'}]);
+}
+
+function updateChartRange(months,chip){
+  document.querySelectorAll('#chartTimeChips .time-chip').forEach(c=>c.classList.remove('active'));
+  chip.classList.add('active');
+  renderNetValueChart(months);
+}
+
+function renderStrategyChart() {
+  const svg=document.getElementById('strategyChart');
+  if(!svg)return;
+  const W=1620,H=320,pad={top:20,right:40,bottom:30,left:50},points=12;
+  const chartW=W-pad.left-pad.right, chartH=H-pad.top-pad.bottom;
+  let qv=1.0,vv=1.0,bv=1.0;
+  const qD=[],vD=[],bD=[];
+  for(let i=0;i<=points;i++){
+    qv*=(1+(Math.random()-0.30)*0.045);qv=Math.max(0.82,Math.min(1.30,qv));
+    vv*=(1+(Math.random()-0.36)*0.035);vv=Math.max(0.85,Math.min(1.22,vv));
+    bv*=(1+(Math.random()-0.42)*0.025);bv=Math.max(0.90,Math.min(1.12,bv));
+    qD.push(qv);vD.push(vv);bD.push(bv);
+  }
+  const all=[...qD,...vD,...bD];
+  const yMin=Math.floor(Math.min(...all)*0.98*100)/100;
+  const yMax=Math.ceil(Math.max(...all)*1.02*100)/100;
+  const yRange=yMax-yMin;
+  function x(i){return pad.left+(i/points)*chartW;}
+  function y(v){return pad.top+chartH-((v-yMin)/yRange)*chartH;}
+  function path(vals){return vals.map((v,i)=>`${i===0?'M':'L'} ${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');}
+  function area(vals,gid){const line=vals.map((v,i)=>`L ${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');return `M ${x(0).toFixed(1)} ${H-pad.bottom} L ${x(0).toFixed(1)} ${y(vals[0]).toFixed(1)} ${line} L ${x(vals.length-1).toFixed(1)} ${H-pad.bottom} Z`;}
+  let grid='';for(let i=0;i<=5;i++){const val=yMin+(yRange*i/5);const gy=y(val);grid+=`<line x1="${pad.left}" x2="${W-pad.right}" y1="${gy.toFixed(1)}" y2="${gy.toFixed(1)}" class="grid-line"/><text x="${pad.left-8}" y="${gy+4}" text-anchor="end" class="axis-label">${val.toFixed(2)}</text>`;}
+  svg.innerHTML=`${grid}<path d="${area(bD,'gradBench')}" fill="url(#gradBench)" stroke="none"/><path d="${area(vD,'gradB')}" fill="url(#gradB)" stroke="none"/><path d="${area(qD,'gradA')}" fill="url(#gradA)" stroke="none"/><path d="${path(bD)}" fill="none" stroke="#5A6980" stroke-width="1" stroke-dasharray="6,3" opacity="0.7"/><path d="${path(vD)}" fill="none" stroke="#4A7FD9" stroke-width="2" opacity="0.9"/><path d="${path(qD)}" fill="none" stroke="#E83938" stroke-width="2.5" opacity="0.95" filter="url(#goldGlow)"/>`;
+}
+
+// ============================================================
+// CHART TOOLTIP
+// ============================================================
+function attachChartInteraction(svgId,tooltipId,series){
+  const svg=document.getElementById(svgId),tooltip=document.getElementById(tooltipId),container=svg.closest('.chart-container');
+  if(!svg||!tooltip||!container)return;
+  svg.addEventListener('mousemove',function(e){
+    const rect=svg.getBoundingClientRect(),mouseX=e.clientX-rect.left,svgX=(mouseX/rect.width)*1620;
+    const data=svg._chartData,helpers=svg._chartHelpers;
+    if(!data||!helpers)return;
+    const n=data.a?data.a.length:0;if(!n)return;
+    const idx=Math.round((svgX-helpers.pad.left)/((1620-helpers.pad.left-helpers.pad.right)/(n-1)));
+    const ci=Math.max(0,Math.min(n-1,idx));
+    const lines=series.map(s=>`<div style="color:${s.color};margin-bottom:2px;">${s.label}: <b>${data[s.key][ci].toFixed(4)}</b></div>`).join('');
+    tooltip.innerHTML=`<div style="color:var(--text-muted);margin-bottom:4px;">${data.labels[ci]||''}</div>${lines}`;
+    const cr=container.getBoundingClientRect();
+    let left=e.clientX-cr.left+16,top=e.clientY-cr.top-60;
+    if(left+tooltip.offsetWidth>cr.width)left-=tooltip.offsetWidth+32;
+    if(top<0)top=e.clientY-cr.top+20;
+    tooltip.style.left=left+'px';tooltip.style.top=top+'px';tooltip.classList.add('visible');
+  });
+  svg.addEventListener('mouseleave',()=>tooltip.classList.remove('visible'));
+}
+
+// ============================================================
+// MODALS
+// ============================================================
+function openImportModal(){document.getElementById('importModal').classList.add('visible');}
+function closeImportModal(){document.getElementById('importModal').classList.remove('visible');}
+document.getElementById('importModal').addEventListener('click',function(e){if(e.target===this)closeImportModal();});
+
+function openAccountModal(accountKey){
+  const modal=document.getElementById('accountModal');
+  modal.classList.add('visible');
+  document.getElementById('accountModalTitle').textContent=accountKey?'编辑账户':'新建账户';
+
+  if(accountKey==='a'){
+    document.getElementById('acctName').value='账户A';
+    document.getElementById('acctBroker').value='华泰证券';
+    document.getElementById('acctCurrency').value='CNY';
+    document.getElementById('acctContactPerson').value='张三';
+    document.getElementById('acctContactPhone').value='138****6789';
+    document.getElementById('acctCreatedBy').value='张三';
+  }else if(accountKey==='b'){
+    document.getElementById('acctName').value='账户B';
+    document.getElementById('acctBroker').value='支付宝基金';
+    document.getElementById('acctCurrency').value='CNY';
+    document.getElementById('acctContactPerson').value='张三';
+    document.getElementById('acctContactPhone').value='138****6789';
+    document.getElementById('acctCreatedBy').value='张三';
+  }else{
+    ['acctName','acctBroker','acctCurrency','acctContactPerson','acctContactPhone','acctCreatedBy'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('acctCurrency').value='CNY';
+  }
+  renderAccountList();
+}
+
+function closeAccountModal(){document.getElementById('accountModal').classList.remove('visible');}
+document.getElementById('accountModal').addEventListener('click',function(e){if(e.target===this)closeAccountModal();});
+
+function renderAccountList(){
+  const tbody=document.getElementById('accountListBody');
+  if(!tbody)return;
+  tbody.innerHTML=accounts.map(a=>`
+    <tr>
+      <td style="font-weight:600;">${a.name}</td><td>${a.broker}</td><td>${a.currency}</td>
+      <td>${a.contactPerson||'—'}</td><td>${a.contactPhone||'—'}</td><td>${a.createdBy||'—'}</td><td style="font-size:12px;color:var(--text-secondary);">${a.createdAt||'—'}</td>
+      <td class="cell-mono right">¥ ${a.totalBuy.toLocaleString()}</td>
+      <td class="cell-mono right" style="font-weight:600;">¥ ${a.totalValue.toLocaleString()}</td>
+      <td><button class="btn btn-sm" onclick="event.stopPropagation();openAccountModal('${a.name==='账户A'?'a':'b'}')">编辑</button></td>
+    </tr>
+  `).join('');
+}
+
+function saveAccount(){
+  showToast('账户信息已保存 ✓（原型演示，不实际写入）');
+  setTimeout(closeAccountModal,800);
+}
+
+// ============================================================
+// UPLOAD SIMULATION
+// ============================================================
+function simulateUpload(){
+  const zone=document.getElementById('uploadZone');
+  const orig=zone.innerHTML;
+  zone.innerHTML=`<div class="upload-zone-icon">⏳</div><div class="upload-zone-text" style="color:var(--gold);">正在解析文件...</div><div class="upload-zone-hint">校验格式 · 四元组去重 · 前复权处理</div><div style="width:200px;height:3px;background:var(--bg-hover);border-radius:2px;margin:12px auto 0;overflow:hidden;"><div class="shimmer-line" style="height:100%;width:100%;"></div></div>`;
+  setTimeout(()=>{
+    zone.innerHTML=`<div class="upload-zone-icon">✅</div><div class="upload-zone-text" style="color:var(--down-green);">导入成功！</div><div class="upload-zone-hint">已新增 12 条交易记录，0 条重复，0 条异常 · 策略标签已保留</div>`;
+    showToast('数据导入成功！已新增 12 条交易记录，0 条重复。策略标签未被覆盖。');
+    setTimeout(()=>{zone.innerHTML=orig;},2500);
+  },1800);
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg){
+  const toast=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'),3000);
+}
+
+// ============================================================
+// CARD HIGHLIGHT
+// ============================================================
+function highlightCard(id){
+  const card=document.getElementById(id);
+  if(!card)return;
+  card.style.borderColor='rgba(201,168,92,0.5)';
+  card.style.boxShadow='0 0 30px rgba(201,168,92,0.15)';
+  setTimeout(()=>{card.style.borderColor='';card.style.boxShadow='';},1500);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded',function(){
+  renderNetValueChart(12);
+  renderRanking('year');
+  renderHoldings();
+  renderTransactions();
+  renderCompare();
+  renderDividends();
+  renderProductCurve();
+  renderStrategyRanking();
+  renderStrategyDrilldown();
+  renderStrategyChart();
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeImportModal();closeAccountModal();}});
+});
+</script>
+</body>
+</html>
